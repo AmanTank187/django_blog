@@ -1,6 +1,7 @@
 from django.shortcuts import get_object_or_404, redirect, render
 from django import forms
 from .models import Post
+from django.contrib.auth.decorators import login_required
 
 class PostForm(forms.ModelForm):
     class Meta:
@@ -20,12 +21,15 @@ def post_list(request):
 
     return render(request, "blog/post_list.html", {"posts": posts})
 
+@login_required
 def post_create(request):
     if request.method == "POST":
         form = PostForm(request.POST)
 
         if form.is_valid():
-            form.save()
+            post = form.save(commit=False)
+            post.author = request.user
+            post.save()
             return redirect("post_list")
 
     else:
@@ -34,7 +38,7 @@ def post_create(request):
     return render(request, "blog/post_form.html", {"form": form, "title": "Create Post"})
 
 def post_update(request, id):
-    post = get_object_or_404(Post, id=id)
+    post = get_object_or_404(Post, id=id, author=request.user)
 
     if request.method == "POST":
         form = PostForm(request.POST, instance=post)
@@ -49,7 +53,7 @@ def post_update(request, id):
     return render(request, "blog/post_form.html", {"form": form, "title": "Edit Post"})
 
 def post_delete(request, id):
-    post = get_object_or_404(Post, id=id)
+    post = get_object_or_404(Post, id=id, author=request.user)
 
     if request.method == "POST":
         post.delete()

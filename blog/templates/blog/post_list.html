@@ -6,9 +6,12 @@
 {% for post in posts %}
   <article>
     <h2> <a href="{% url 'post_detail' post.id %}">{{ post.title }}</a> </h2>
-    <p> <a href="{% url 'post_update' post.id %}">Edit Post</a> </p>
-    <p> <a href="{% url 'post_delete' post.id %}">Delete Post</a> </p>
+    {% if user.is_authenticated and user == post.author %}
+      <p> <a href="{% url 'post_update' post.id %}">Edit Post</a> </p>
+      <p> <a href="{% url 'post_delete' post.id %}">Delete Post</a> </p>
+    {% endif %}
     <p>{{ post.content }}</p>
+    <p>Created by {{ post.author.username }}</p>
   </article>
 {% endfor %}
 
